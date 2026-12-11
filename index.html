@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>수업 사례 기록</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --navy: #13294b;
+    --navy-2: #1d3d6e;
+    --gold: #e8b23a;
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --line: #dfe6ef;
+    --text: #0f172a;
+    --sub: #475569;
+    --muted: #64748b;
+    --blue: #1f5fbf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(90deg, var(--navy), var(--navy-2));
+    border-bottom: 3px solid var(--gold);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .bar { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  .bar h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+  .bar .count { font-size: 13px; opacity: 0.8; margin-left: auto; }
+  .back-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  body.detail .back-btn { display: inline-flex; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 20px 60px; }
+
+  /* 목록 */
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
+  .search {
+    flex: 1;
+    min-width: 220px;
+    padding: 11px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 15px;
+    background: #fff;
+    outline: none;
+  }
+  .search:focus { border-color: var(--blue); }
+  .chip {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--sub);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .topic {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+  }
+  .topic:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -8px rgba(19, 41, 75, 0.25); border-color: #c7d3e3; }
+  .topic h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--navy); }
+  .topic .sum { font-size: 14px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef2f7; color: var(--sub); }
+  .badge.cls { background: #eff6ff; color: #1d4ed8; }
+  .badge.ai { background: #fff6dd; color: #8a6412; }
+  .steps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .step { font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 8px; background: #f1f5f9; color: var(--navy); border: 1px solid #e2e8f0; }
+  .empty, .loading { text-align: center; color: var(--muted); padding: 60px 0; font-size: 15px; }
+
+  /* 상세 */
+  .detail-head { margin-bottom: 16px; }
+  .detail-head .topic-name { font-size: 14px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+  .detail-head h2 { font-size: 26px; font-weight: 900; letter-spacing: -0.03em; color: var(--navy); line-height: 1.35; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 18px; border-bottom: 2px solid var(--line); }
+  .tab {
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+  .tab small { display: block; font-size: 11.5px; font-weight: 600; color: #94a3b8; }
+  .tab.on { color: var(--navy); border-bottom-color: var(--gold); }
+  .summary {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 16px;
+    padding: 20px 22px;
+    font-size: 16px;
+    line-height: 1.75;
+    margin-bottom: 16px;
+    border-left: 6px solid var(--gold);
+  }
+  .sec { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
+  .sec h3 { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sec .body { white-space: pre-wrap; font-size: 15px; color: #1e293b; }
+  .sec.point { background: #fffbeb; border-color: #f1d58e; }
+  .copy-btn { font: inherit; font-size: 12.5px; font-weight: 700; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; color: var(--sub); }
+  .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+  .pager button {
+    flex: 1;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    color: var(--navy);
+  }
+  .pager button:hover:not(:disabled) { border-color: var(--blue); }
+  .pager button:disabled { visibility: hidden; }
+  .pager .next { text-align: right; }
+  .error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 14px 18px; border-radius: 12px; margin-bottom: 16px; font-size: 14px; }
+  @media (max-width: 600px) {
+    .detail-head h2 { font-size: 21px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <button class="back-btn" id="backBtn" aria-label="이전 화면">← 이전</button>
+    <h1 id="homeTitle">수업 사례 기록</h1>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+<main id="app"><div class="loading">사례를 불러오는 중입니다</div></main>
+
+<script>
+// 구글 시트 '공개용' 탭을 웹에 게시한 CSV 주소
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQD21FiEbNEb_khRv13QN_wvll2Yyo22_gp46KfpDNEIf9IVz6WPfVwgMcJWK_u71vUFiZB9rrIJL3O/pub?gid=1196247830&single=true&output=csv';
+
+const CACHE_KEY = 'lesson_cases_cache_v1';
+const app = document.getElementById('app');
+let cases = [];
+let topics = [];
+let filter = { kind: '전체', q: '' };
+
+// ---------- CSV 읽기 (줄바꿈이 들어간 칸도 처리) ----------
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', i = 0, inQ = false;
+  while (i < text.length) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        inQ = false; i++; continue;
+      }
+      field += ch; i++; continue;
+    }
+    if (ch === '"') { inQ = true; i++; continue; }
+    if (ch === ',') { row.push(field); field = ''; i++; continue; }
+    if (ch === '\r') { i++; continue; }
+    if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+    field += ch; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function toCases(rows) {
+  const head = rows[0].map((h) => h.trim());
+  return rows.slice(1)
+    .filter((r) => r.some((v) => v.trim()))
+    .map((r, idx) => {
+      const o = { _i: idx };
+      head.forEach((h, k) => (o[h] = (r[k] || '').trim()));
+      return o;
+    })
+    .filter((o) => o['수업 제목']);
+}
+
+// '2026. 12. 9 11:05:00' 같은 날짜를 비교할 수 있는 숫자로
+function timeValue(s) {
+  const m = (s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/);
+  if (!m) return 0;
+  return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime();
+}
+
+// 단계 순서: 제작 → 수업 → 수정1 → 수정2 … (그 밖의 단계는 날짜순)
+function stageRank(stage) {
+  if (!stage) return 50;
+  if (stage.startsWith('제작')) return 0;
+  if (stage.startsWith('수업')) return 1;
+  const m = stage.match(/수정\s*(\d+)/);
+  if (m) return 1 + Number(m[1]);
+  return 40;
+}
+
+function buildTopics() {
+  const map = new Map();
+  for (const c of cases) {
+    const name = c['주제'] || c['수업 제목'];
+    if (!map.has(name)) map.set(name, []);
+    map.get(name).push(c);
+  }
+  topics = Array.from(map.entries()).map(([name, list]) => {
+    list.sort((a, b) => stageRank(a['단계']) - stageRank(b['단계']) || timeValue(a['타임스탬프']) - timeValue(b['타임스탬프']));
+    const latest = Math.max(...list.map((c) => timeValue(c['타임스탬프'] || c['수업 날짜'])));
+    const kinds = [...new Set(list.map((c) => c['구분']).filter(Boolean))];
+    return { name, list, latest, kinds };
+  });
+  topics.sort((a, b) => b.latest - a.latest);
+}
+
+// ---------- 화면 ----------
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const kindClass = (k) => (k === '수업 사례' ? 'cls' : k === 'AI 업무 활용' ? 'ai' : '');
+const stageLabel = (c, i) => c['단계'] || `${i + 1}번째`;
+
+function renderList() {
+  document.body.classList.remove('detail');
+  const kinds = ['전체', ...new Set(cases.map((c) => c['구분']).filter(Boolean))];
+  const q = filter.q.toLowerCase();
+  const shown = topics.filter((t) => {
+    if (filter.kind !== '전체' && !t.kinds.includes(filter.kind)) return false;
+    if (!q) return true;
+    return t.name.toLowerCase().includes(q) || t.list.some((c) => Object.values(c).join(' ').toLowerCase().includes(q));
+  });
+  app.innerHTML = `
+    <div class="tools">
+      <input class="search" id="search" placeholder="주제, 도구, 내용으로 찾기" value="${esc(filter.q)}" />
+      ${kinds.map((k) => `<button class="chip ${filter.kind === k ? 'on' : ''}" data-kind="${esc(k)}">${esc(k)}</button>`).join('')}
+    </div>
+    ${shown.length ? `<div class="grid">${shown.map((t) => {
+      const first = t.list[t.list.length - 1];
+      const c0 = t.list[0];
+      const grade = [c0['학년'], c0['교과']].filter(Boolean).join(', ');
+      return `<button class="topic" data-topic="${esc(t.name)}">
+        <div class="meta">${t.kinds.map((k) => `<span class="badge ${kindClass(k)}">${esc(k)}</span>`).join('')}${grade ? `<span>${esc(grade)}</span>` : ''}</div>
+        <h2>${esc(t.name)}</h2>
+        <div class="sum">${esc(first['요약'] || first['수업 제목'])}</div>
+        <div class="steps">${t.list.map((c, i) => `<span class="step">${esc(stageLabel(c, i))}</span>`).join('')}</div>
+        <div class="meta">최근 기록 ${esc(first['수업 날짜'] || '')}, 사례 ${t.list.length}개</div>
+      </button>`;
+    }).join('')}</div>` : '<div class="empty">찾는 사례가 없습니다</div>'}
+  `;
+  const search = document.getElementById('search');
+  search.addEventListener('input', (e) => {
+    filter.q = e.target.value;
+    const pos = e.target.selectionStart;
+    renderList();
+    const s = document.getElementById('search');
+    s.focus();
+    s.setSelectionRange(pos, pos);
+  });
+  app.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => { filter.kind = b.dataset.kind; renderList(); }));
+  app.querySelectorAll('.topic').forEach((b) => b.addEventListener('click', () => go(b.dataset.topic, 0)));
+}
+
+function section(title, text, opts = {}) {
+  if (!text) return '';
+  return `<div class="sec ${opts.cls || ''}">
+    <h3>${title}${opts.copy ? `<button class="copy-btn" data-copy="${esc(text)}">복사</button>` : ''}</h3>
+    <div class="body">${esc(text)}</div>
+  </div>`;
+}
+
+function renderDetail(topicName, idx) {
+  const t = topics.find((x) => x.name === topicName);
+  if (!t) { location.hash = ''; return; }
+  idx = Math.max(0, Math.min(t.list.length - 1, idx));
+  const c = t.list[idx];
+  document.body.classList.add('detail');
+  const metaLine = [c['수업 날짜'], c['학년'], c['교과'], c['구분']].filter(Boolean).join(', ');
+  const prev = t.list[idx - 1], next = t.list[idx + 1];
+  app.innerHTML = `
+    <div class="detail-head">
+      <div class="topic-name">${esc(t.name)}</div>
+      <h2>${esc(c['수업 제목'])}</h2>
+      <div class="meta" style="margin-top:6px">${esc(metaLine)}</div>
+    </div>
+    ${t.list.length > 1 ? `<div class="tabs">${t.list.map((x, i) => `<button class="tab ${i === idx ? 'on' : ''}" data-idx="${i}">${esc(stageLabel(x, i))}<small>${esc(x['수업 날짜'] || '')}</small></button>`).join('')}</div>` : ''}
+    ${c['요약'] ? `<div class="summary">${esc(c['요약'])}</div>` : ''}
+    ${section('강의에서 말할 점', c['강의에서 말할 점'], { cls: 'point' })}
+    ${section('단원 및 성취기준', c['단원 및 성취기준'])}
+    ${section('사용 도구', c['사용 도구'])}
+    ${section('수업 흐름', c['수업 흐름'])}
+    ${section('사용한 프롬프트', c['사용한 프롬프트'], { copy: true })}
+    ${section('잘 안 된 점', c['잘 안 된 점'])}
+    ${section('다음에 바꿀 점', c['다음에 바꿀 점'])}
+    <div class="pager">
+      <button class="prev" ${prev ? '' : 'disabled'}>← ${prev ? esc(stageLabel(prev, idx - 1)) : ''}</button>
+      <button class="next" ${next ? '' : 'disabled'}>${next ? esc(stageLabel(next, idx + 1)) : ''} →</button>
+    </div>
+  `;
+  app.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => go(t.name, Number(b.dataset.idx), true)));
+  app.querySelector('.prev').addEventListener('click', () => go(t.name, idx - 1, true));
+  app.querySelector('.next').addEventListener('click', () => go(t.name, idx + 1, true));
+  app.querySelectorAll('.copy-btn').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사됨'; } catch (_) { b.textContent = '복사 실패'; }
+    setTimeout(() => (b.textContent = '복사'), 1500);
+  }));
+  window.scrollTo(0, 0);
+}
+
+// ---------- 화면 이동 (주소 #/주제/번호, 브라우저 뒤로가기와 함께 동작) ----------
+// 목록에서 들어오면 기록을 하나 쌓고(inApp), 같은 주제 안에서 단계를 바꿀 때는 기록을 바꾸기만 함
+function go(topicName, idx, replace = false) {
+  const hash = `#/${encodeURIComponent(topicName)}/${idx}`;
+  if (replace) history.replaceState(history.state, '', hash);
+  else history.pushState({ inApp: true }, '', hash);
+  route();
+}
+
+function goList() {
+  history.replaceState(null, '', location.pathname + location.search);
+  route();
+}
+
+function route() {
+  const m = location.hash.match(/^#\/(.+)\/(\d+)$/);
+  if (m) renderDetail(decodeURIComponent(m[1]), Number(m[2]));
+  else renderList();
+}
+
+// 이전 버튼: 목록에서 들어왔으면 뒤로가기, 링크로 상세 화면에 바로 들어왔으면 목록으로
+function goBack() {
+  if (history.state && history.state.inApp) history.back();
+  else goList();
+}
+document.getElementById('backBtn').addEventListener('click', goBack);
+document.getElementById('homeTitle').addEventListener('click', () => {
+  if (location.hash) goBack();
+});
+// 키보드 Esc나 Backspace로도 이전 화면 (검색창에 입력 중일 때는 제외)
+document.addEventListener('keydown', (e) => {
+  if (!document.body.classList.contains('detail')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); goBack(); }
+});
+window.addEventListener('popstate', route);
+
+// ---------- 데이터 불러오기 (저장해 둔 내용을 먼저 보여 주고 새로 받아 갱신) ----------
+function useData(text) {
+  cases = toCases(parseCSV(text));
+  buildTopics();
+  document.getElementById('count').textContent = `주제 ${topics.length}개, 사례 ${cases.length}개`;
+  route();
+}
+
+(async function load() {
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (cached) useData(cached);
+  if (!CSV_URL) {
+    if (!cached) app.innerHTML = '<div class="error">시트 주소(CSV_URL)가 아직 없습니다.</div>';
+    return;
+  }
+  try {
+    const res = await fetch(CSV_URL + (CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    if (text !== cached) {
+      localStorage.setItem(CACHE_KEY, text);
+      useData(text);
+    }
+  } catch (e) {
+    if (!cached) app.innerHTML = '<div class="error">사례를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>';
+  }
+})();
+</script>
+</body>
+</html>
